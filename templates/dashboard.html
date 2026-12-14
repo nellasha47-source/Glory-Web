@@ -606,6 +606,16 @@ button.rei-pop-btn.ok.danger{background:linear-gradient(135deg,#fb7185,#be123c);
 .lm-ey{font-size:9px;letter-spacing:1.1px;color:#8b93c9;text-transform:uppercase;font-weight:800}
 .lm-tt{font-size:17px;font-weight:900;color:#eef2ff;margin-top:2px}
 .lm-x{width:30px;height:30px;border-radius:8px;background:rgba(16,20,42,.8);border:1px solid rgba(160,175,255,.2);color:#9aa5d6;cursor:pointer;display:grid;place-items:center}
+.lm-minimize{width:32px;height:32px;border-radius:9px;background:rgba(16,20,42,.8);border:1px solid rgba(125,211,252,.28);color:#7dd3fc;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.launch-dock{margin:0 0 14px;padding:13px;border-radius:14px;background:linear-gradient(135deg,rgba(13,20,42,.98),rgba(26,18,52,.98));border:1px solid rgba(125,211,252,.35);box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.launch-dock-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.launch-dock-title{font-size:12px;font-weight:900;color:#eef2ff;display:flex;align-items:center;gap:8px}
+.launch-dock-title i{color:#7dd3fc}
+.launch-dock-actions{display:flex;gap:7px}
+.launch-dock-btn{width:30px;height:30px;border-radius:8px;border:1px solid rgba(160,175,255,.2);background:rgba(16,20,42,.8);color:#cbd5ff;cursor:pointer}
+.launch-dock-meta{font-size:10.5px;color:#aab4dc;margin-top:7px;line-height:1.45}
+.launch-dock-bar{height:4px;border-radius:99px;background:rgba(160,175,255,.14);overflow:hidden;margin-top:9px}
+.launch-dock-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7dd3fc,#c4b5fd,#f0abfc);transition:width .35s}
 .lm-sub{font-size:11.5px;color:#9aa5d6;margin-bottom:14px}
 .lm-info{border-radius:13px;background:rgba(8,10,22,.78);border:1px solid rgba(160,175,255,.14);padding:4px 13px;margin-bottom:14px}
 .lm-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(160,175,255,.1);font-size:11.5px}
@@ -916,7 +926,7 @@ img[src*="logo.png"], img[src*="guild-emblem"]{display:block!important;width:100
                     <div class="lm-tt">Launching your group</div>
                 </div>
             </div>
-            <button class="lm-x" type="button" onclick="closeLaunchModal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            <button class="lm-minimize" type="button" onclick="minimizeLaunchModal()" aria-label="Minimize process" title="Minimize"><i class="fa-solid fa-minimize"></i></button>
         </div>
         <div class="lm-sub">Live updates from the guest generator &amp; launch service.</div>
         <div class="lm-info">
@@ -940,7 +950,7 @@ img[src*="logo.png"], img[src*="guild-emblem"]{display:block!important;width:100
             <div class="lm-bar"><i id="lm-bar-fill"></i></div>
             <div class="lm-live-line"><span class="lm-spin-sm" id="lm-spin"></span><span id="lm-live-msg">Live · connecting guest generator…</span></div>
         </div>
-        <button class="lm-foot-btn" type="button" id="lm-foot-btn" disabled>Launching...</button>
+        <button class="lm-foot-btn" type="button" id="lm-foot-btn" disabled onclick="closeLaunchModal()">Launching...</button>
     </div>
 </div>
 
@@ -1829,10 +1839,35 @@ function closeLaunchModal(){
     const pl = document.getElementById("premium-load");
     pl.classList.remove("active");
     pl.setAttribute("aria-hidden", "true");
+    const dock = document.getElementById("launch-process-dock");
+    if(dock) dock.remove();
     const btn = document.getElementById("launch-btn");
     btn.dataset.loading = "false";
     btn.querySelector("i").className = "fa-solid fa-bolt";
     updateLaunchButton();
+}
+
+function minimizeLaunchModal(){
+    const pl = document.getElementById("premium-load");
+    pl.classList.remove("active");
+    pl.setAttribute("aria-hidden", "true");
+    const groups = document.getElementById("groups-list");
+    if(!document.getElementById("launch-process-dock")){
+        const dock = document.createElement("div");
+        dock.id = "launch-process-dock";
+        dock.className = "launch-dock";
+        dock.innerHTML = `<div class="launch-dock-head"><div class="launch-dock-title"><i class="fa-solid fa-bolt"></i><span>Launching your group</span></div><div class="launch-dock-actions"><button class="launch-dock-btn" type="button" onclick="restoreLaunchModal()" title="Expand"><i class="fa-solid fa-expand"></i></button></div></div><div class="launch-dock-meta" id="launch-dock-meta">Preparing process…</div><div class="launch-dock-bar"><i id="launch-dock-fill"></i></div>`;
+        groups.prepend(dock);
+    }
+    _renderLaunchProgress(window._lastLaunchMeta || {}, Number(document.getElementById("g-count")?.value || 4));
+}
+
+function restoreLaunchModal(){
+    const dock = document.getElementById("launch-process-dock");
+    if(dock) dock.remove();
+    const pl = document.getElementById("premium-load");
+    pl.classList.add("active");
+    pl.setAttribute("aria-hidden", "false");
 }
 
 function _renderLaunchProgress(meta, fallbackTotal){
@@ -1850,6 +1885,11 @@ function _renderLaunchProgress(meta, fallbackTotal){
     const pct = step >= 3 ? 96 : Math.max(10, Math.round((done / Math.max(1, total)) * 85));
     document.getElementById("lm-bar-fill").style.width = pct + "%";
     document.getElementById("lm-live-msg").innerText = stageText;
+    window._lastLaunchMeta = meta || {};
+    const dockMeta = document.getElementById("launch-dock-meta");
+    if(dockMeta) dockMeta.innerText = `${stageText} · ${done}/${total} bots · ${meta && meta.error ? meta.error : "Live process"}`;
+    const dockFill = document.getElementById("launch-dock-fill");
+    if(dockFill) dockFill.style.width = (step >= 3 ? 100 : Math.max(5, Math.round(done / Math.max(1,total) * 100))) + "%";
 }
 
 async function launchGroup(){
@@ -1917,23 +1957,23 @@ async function launchGroup(){
                 if(!pd.creating && (Date.now() - _launchStartedAt) > 1000){
                     finished = true;
                     if(meta.error){
-                        document.getElementById("lm-foot-btn").innerText = "Failed · No Credits Deducted";
+                        document.getElementById("lm-foot-btn").innerText = "Close";
+                        document.getElementById("lm-foot-btn").disabled = false;
                         toast(meta.error, "error");
                         await loadMe();
-                        setTimeout(closeLaunchModal, 1400);
                     } else {
                         document.getElementById("lm-s1").className = "lm-st done";
                         document.getElementById("lm-s2").className = "lm-st done";
                         document.getElementById("lm-s3").className = "lm-st done";
                         document.getElementById("lm-l2").className = "lm-line done";
                         document.getElementById("lm-bar-fill").style.width = "100%";
-                        document.getElementById("lm-foot-btn").innerText = "Group Ready ✓";
+                        document.getElementById("lm-foot-btn").innerText = "Done ✓";
+                        document.getElementById("lm-foot-btn").disabled = false;
                         if(Number(meta.refunded || 0) > 0){
                             toast(`Partial launch: ${meta.refunded} unused credit(s) refunded`, "info");
                         }
                         await loadMe();
                         loadBots();
-                        setTimeout(closeLaunchModal, 1100);
                     }
                 }
             }catch(_){}
