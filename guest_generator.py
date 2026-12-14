@@ -1685,7 +1685,7 @@ class AccountGenerator:
         _emit(f"Initializing {mode_label} Generator ({target_count} bots, {egress_desc}, Region: {region})...")
 
         def _worker(slot_num: int) -> Optional[Dict[str, Any]]:
-            if rate_limited_flag[0] and proxy_cnt == 0:
+            if rate_limited_flag[0]:
                 return None
 
             p_url = _pick_egress_proxy()
@@ -1708,11 +1708,12 @@ class AccountGenerator:
 
                 reason = local_errs[-1] if local_errs else (cls.last_error or "unknown error")
                 if "429" in reason or cls.last_rate_limited:
-                    if proxy_cnt == 0:
-                        rate_limited_flag[0] = True
-                        cls.last_rate_limited = True
-                        errs.append(reason)
-                        return None
+                    # Respect the upstream cooldown on every route. Do not switch
+                    # egress routes to work around a provider rate limit.
+                    rate_limited_flag[0] = True
+                    cls.last_rate_limited = True
+                    errs.append(reason)
+                    return None
 
                 _emit(f"[WARN] Retrying bot #{slot_num} ({reason})...")
                 p_url2 = _pick_egress_proxy(exclude={p_url} if p_url else None)
@@ -1737,7 +1738,7 @@ class AccountGenerator:
                     return retry_acc
                 if local_errs:
                     errs.append(local_errs[-1])
-                if "429" in (local_errs[-1] if local_errs else "") and proxy_cnt == 0:
+                if "429" in (local_errs[-1] if local_errs else "") or cls.last_rate_limited:
                     rate_limited_flag[0] = True
                     cls.last_rate_limited = True
                 return None
@@ -1748,29 +1749,42 @@ class AccountGenerator:
                     pass
 
         if proxy_cnt == 0:
-            for idx in range(1, target_count + 1):
-                if rate_limited_flag[0]:
-                    break
+            # Direct-IP mode: keep already-created accounts in `results`. If the
+            # provider returns 429, wait for the reported/local cooldown and retry
+            # only the next missing slot; never restart the successful slots.
+            non_rate_failures = 0
+            while len(results) < target_count:
+                slot_num = len(results) + 1
+                rate_limited_flag[0] = False
+                cls.last_rate_limited = False
                 try:
-                    acc = _worker(idx)
+                    acc = _worker(slot_num)
                     if acc:
                         results.append(acc)
+                        non_rate_failures = 0
+                        continue
                 except Exception as exc:
                     errs.append(str(exc)[:120])
 
-            # Non-429 top-up pass even on direct IP so transient login errors don't leave a 3-bot squad
-            missing = target_count - len(results)
-            if missing > 0 and not rate_limited_flag[0] and not cls.last_rate_limited:
-                _emit(f"[RETRY] Topping up {missing} missing bot(s)...")
-                for i in range(missing):
-                    if rate_limited_flag[0] or cls.last_rate_limited:
-                        break
-                    try:
-                        acc = _worker(len(results) + 1)
-                        if acc and len(results) < target_count:
-                            results.append(acc)
-                    except Exception:
-                        pass
+                if rate_limited_flag[0] or cls.last_rate_limited:
+                    rem = get_cooldown_remaining()
+                    if rem <= 0:
+                        rem = 12
+                    _emit(f"[RATE-LIMIT] Provider cooldown active. Automatically retrying bot #{slot_num} in {rem}s; {len(results)}/{target_count} already created and saved in this run.")
+                    while rem > 0:
+                        _emit(f"[RATE-LIMIT-WAIT] {rem}s remaining · keeping {len(results)}/{target_count} created")
+                        time.sleep(1)
+                        rem = get_cooldown_remaining()
+                    _emit(f"[RATE-LIMIT-RESUME] Cooldown ended. Continuing with bot #{slot_num}.")
+                    continue
+
+                # Avoid an unbounded tight retry loop for non-rate-limit failures.
+                non_rate_failures += 1
+                if non_rate_failures >= 2:
+                    break
+                _emit(f"[RETRY] Temporary non-rate-limit failure for bot #{slot_num}; one careful retry...")
+
+            # Do not discard `results` if a non-rate-limit error prevents completion.
         else:
             pool = get_shared_generator_pool()
             futures = [pool.submit(_worker, idx) for idx in range(1, target_count + 1)]
@@ -1781,6 +1795,22 @@ class AccountGenerator:
                         results.append(acc)
                 except Exception as exc:
                     errs.append(str(exc)[:120])
+
+            # If any worker received 429, stop submitting new account requests,
+            # wait for the provider cooldown, then continue only missing slots.
+            while len(results) < target_count and (rate_limited_flag[0] or cls.last_rate_limited):
+                slot_num = len(results) + 1
+                rem = get_cooldown_remaining() or 12
+                _emit(f"[RATE-LIMIT] Provider cooldown active. Automatically retrying bot #{slot_num} in {rem}s; {len(results)}/{target_count} already created.")
+                while rem > 0:
+                    _emit(f"[RATE-LIMIT-WAIT] {rem}s remaining · keeping {len(results)}/{target_count} created")
+                    time.sleep(1)
+                    rem = get_cooldown_remaining()
+                rate_limited_flag[0] = False
+                cls.last_rate_limited = False
+                acc = _worker(slot_num)
+                if acc:
+                    results.append(acc)
 
             missing = target_count - len(results)
             if missing > 0:

@@ -108,7 +108,7 @@ os.makedirs(ASSETS_DIR, exist_ok=True)
 TOKEN_CACHE_TTL = 21600
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Admin26")
 OWNER_PASSWORD = os.environ.get("OWNER_PASSWORD", "devloperabir26")
-GENERATE_BATCH_TIMEOUT = 105.0
+GENERATE_BATCH_TIMEOUT = 1800.0
 
 # Battle Royale Configuration (Strictly BR Mode)
 BR_MODE_ID = 1
