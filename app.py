@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # ==============================================================================
 #  DEV ABIR BR RANK GLORY — Master Web System & Core Automation
-#  Brand: DEV ABIR GLORY | Mode: Battle Royale (BR Rank Glory) | Architecture: AIOHTTP Web
+#  Brand: ROXWEL GLORY | Mode: Battle Royale (BR Rank Glory) | Architecture: AIOHTTP Web
 # ==============================================================================
 
 import asyncio
@@ -2844,7 +2844,7 @@ async def serve_index(request):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return aiohttp.web.Response(text=f.read(), content_type="text/html")
-    return aiohttp.web.Response(text="<h1>DEV ABIR GLORY CONTROL CENTER</h1><p>index.html not found</p>", content_type="text/html")
+    return aiohttp.web.Response(text="<h1>ROXWEL GLORY CONTROL CENTER</h1><p>index.html not found</p>", content_type="text/html")
 
 
 async def serve_dashboard(request):
@@ -2852,7 +2852,7 @@ async def serve_dashboard(request):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return aiohttp.web.Response(text=f.read(), content_type="text/html")
-    return aiohttp.web.Response(text="<h1>DEV ABIR GLORY DASHBOARD</h1><p>dashboard.html not found</p>", content_type="text/html")
+    return aiohttp.web.Response(text="<h1>ROXWEL GLORY DASHBOARD</h1><p>dashboard.html not found</p>", content_type="text/html")
 
 
 async def serve_login(request):
@@ -2860,7 +2860,7 @@ async def serve_login(request):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return aiohttp.web.Response(text=f.read(), content_type="text/html")
-    return aiohttp.web.Response(text="<h1>DEV ABIR GLORY LOGIN</h1><p>login.html not found</p>", content_type="text/html")
+    return aiohttp.web.Response(text="<h1>ROXWEL GLORY LOGIN</h1><p>login.html not found</p>", content_type="text/html")
 
 
 async def serve_admin(request):
@@ -2868,11 +2868,11 @@ async def serve_admin(request):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return aiohttp.web.Response(text=f.read(), content_type="text/html")
-    return aiohttp.web.Response(text="<h1>DEV ABIR GLORY ADMIN</h1><p>admin.html not found</p>", content_type="text/html")
+    return aiohttp.web.Response(text="<h1>ROXWEL GLORY ADMIN</h1><p>admin.html not found</p>", content_type="text/html")
 
 
 async def api_ping(request):
-    return aiohttp.web.json_response({"pong": True, "app": "DEV ABIR GLORY", "version": GenConfig.RELEASE_VER})
+    return aiohttp.web.json_response({"pong": True, "app": "ROXWEL GLORY", "version": GenConfig.RELEASE_VER})
 
 
 def _resolve_weekly_baseline(ch: dict, cur_t: int, cur_w: int) -> int:
@@ -4858,7 +4858,7 @@ async def main():
     site = aiohttp.web.TCPSite(runner, WEB_HOST, WEB_PORT)
     await site.start()
 
-    print_success(f"DEV ABIR GLORY Web Server Online -> http://localhost:{WEB_PORT}")
+    print_success(f"ROXWEL GLORY Web Server Online -> http://localhost:{WEB_PORT}")
     print_info(f"User Portal      : http://localhost:{WEB_PORT}/")
     print_info(f"Guild Dashboard  : http://localhost:{WEB_PORT}/dashboard")
     print_info(f"Live Console     : http://localhost:{WEB_PORT}/index")
@@ -4965,4 +4965,4 @@ if __name__ == "__main__":
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
-        print_warning("DEV ABIR GLORY Web System stopped.")
+        print_warning("ROXWEL GLORY Web System stopped.")

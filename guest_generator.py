@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-DEV ABIR GLORY — Fast & Stable Guest Account Generator, Bio Updater & Clan Join Helper
+ROXWEL GLORY — Fast & Stable Guest Account Generator, Bio Updater & Clan Join Helper
 - Direct-IP Smart Sequential Pacing & Debounced 429 Circuit Breaker
 - Rotating HTTP/HTTPS Proxy Support + Auto Dead-Proxy Cooldown
 - Legacy + v2 Token Grant Fallback, Reliable GetLoginData & Clan Join Retries
