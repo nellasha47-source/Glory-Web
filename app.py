@@ -3311,20 +3311,39 @@ async def api_account_restart(request):
 
 
 # User Auth APIs
+def _normalize_email(value: Any) -> str:
+    return str(value or "").strip().lower()
+
+
+def _valid_email(value: str) -> bool:
+    # Basic server-side format check; uniqueness is enforced against normalized addresses.
+    return bool(re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com", value, re.IGNORECASE))
+
+
 async def api_register(request):
     body = await request.json()
-    u = str(body.get("username", "")).strip().lower()
+    u = str(body.get("username", body.get("name", ""))).strip().lower()
+    email = _normalize_email(body.get("email"))
     p = str(body.get("password", "")).strip()
-    if not u or len(p) < 4:
-        return aiohttp.web.json_response({"ok": False, "error": "Invalid username or password"})
+    confirm = str(body.get("confirm_password", body.get("confirm", ""))).strip()
+
+    if not u or not _valid_email(email) or len(p) < 4:
+        return aiohttp.web.json_response({"ok": False, "error": "Enter a valid name, Gmail address and password (minimum 4 characters)"})
+    if p != confirm:
+        return aiohttp.web.json_response({"ok": False, "error": "Passwords do not match"})
     if u in ("admin", "owner", "__admin__", "__owner__"):
-        return aiohttp.web.json_response({"ok": False, "error": "Reserved username"})
+        return aiohttp.web.json_response({"ok": False, "error": "Reserved name"})
+
     with _DATA_LOCK:
         users = load_users()
         if u in users:
-            return aiohttp.web.json_response({"ok": False, "error": "Username already exists"})
+            return aiohttp.web.json_response({"ok": False, "error": "Name already exists"})
+        # Compare normalized email values so case/whitespace cannot bypass uniqueness.
+        if any(_normalize_email(rec.get("email")) == email for rec in users.values() if isinstance(rec, dict) and rec.get("email")):
+            return aiohttp.web.json_response({"ok": False, "error": "This email is already registered. Please log in."})
         signup_credits = get_signup_credits()
         users[u] = {
+            "email": email,
             "password": _hash_password(p),
             "is_admin": False,
             "credits": signup_credits,
@@ -3337,12 +3356,16 @@ async def api_register(request):
 
 async def api_login(request):
     body = await request.json()
-    u = str(body.get("username", "")).strip().lower()
+    email = _normalize_email(body.get("email"))
     p = str(body.get("password", "")).strip()
     users = load_users()
-    user_rec = users.get(u)
-    if not user_rec or user_rec.get("password") != _hash_password(p):
-        return aiohttp.web.json_response({"ok": False, "error": "Invalid credentials"})
+    # Login is email-based. Existing legacy accounts without an email need an email
+    # assigned before they can use this new login form.
+    u = next((name for name, rec in users.items()
+              if isinstance(rec, dict) and _normalize_email(rec.get("email")) == email), None)
+    user_rec = users.get(u) if u else None
+    if not email or not user_rec or user_rec.get("password") != _hash_password(p):
+        return aiohttp.web.json_response({"ok": False, "error": "Invalid email or password"})
     tok = _make_session_token()
     _sessions[tok] = {"username": u, "is_admin": user_rec.get("is_admin", False), "created": time.time()}
     resp = aiohttp.web.json_response({"ok": True, "is_admin": user_rec.get("is_admin", False)})
