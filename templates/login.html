@@ -255,14 +255,17 @@ body::after{
     </div>
 
     <form onsubmit="submitForm(event)">
-        <div class="field"><i class="fa-solid fa-user"></i>
-            <input id="username" type="text" placeholder="Username" autocomplete="off" required>
+        <div class="field" id="name-field"><i class="fa-solid fa-user"></i>
+            <input id="username" type="text" placeholder="Your Name" autocomplete="name">
+        </div>
+        <div class="field"><i class="fa-solid fa-envelope"></i>
+            <input id="email" type="email" placeholder="Gmail Address" autocomplete="email" required>
         </div>
         <div class="field"><i class="fa-solid fa-lock"></i>
-            <input id="password" type="password" placeholder="Password" autocomplete="off" required>
+            <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
         </div>
         <div class="field" id="confirm-field"><i class="fa-solid fa-lock"></i>
-            <input id="confirm" type="password" placeholder="Confirm Password" autocomplete="off">
+            <input id="confirm" type="password" placeholder="Confirm Password" autocomplete="new-password">
         </div>
         <div id="err" class="err"></div>
         <button class="btn" type="submit" id="submit-btn">
@@ -283,7 +286,11 @@ function switchTab(m, btn){
     document.getElementById("submit-btn").innerHTML = m === "login"
         ? '<i class="fa-solid fa-right-to-bracket"></i> Sign In'
         : '<i class="fa-solid fa-user-plus"></i> Create Account';
+    document.getElementById("name-field").style.display = m === "register" ? "block" : "none";
     document.getElementById("confirm-field").style.display = m === "register" ? "block" : "none";
+    document.getElementById("username").required = m === "register";
+    document.getElementById("confirm").required = m === "register";
+    document.getElementById("password").autocomplete = m === "login" ? "current-password" : "new-password";
     document.getElementById("err").innerText = "";
     document.getElementById("confirm").value = "";
 }
@@ -291,6 +298,7 @@ function switchTab(m, btn){
 async function submitForm(e){
     e.preventDefault();
     const username = document.getElementById("username").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
     const password = document.getElementById("password").value;
     const err = document.getElementById("err");
     err.innerText = "";
@@ -301,29 +309,41 @@ async function submitForm(e){
             err.innerText = "❌ Password doesn't match!";
             return;
         }
+        if(!username){
+            err.innerText = "❌ Please enter your name.";
+            return;
+        }
     }
 
     try{
+        const payload = mode === "register"
+            ? {username, email, password, confirm_password: document.getElementById("confirm").value}
+            : {email, password};
         const r = await fetch("/api/auth/" + mode, {
             method:"POST", headers:{"Content-Type":"application/json"},
-            body: JSON.stringify({username, password})
+            body: JSON.stringify(payload)
         });
         const d = await r.json();
         if(d.ok){
             if(mode === "register"){
                 const r2 = await fetch("/api/auth/login", {
                     method:"POST", headers:{"Content-Type":"application/json"},
-                    body: JSON.stringify({username, password})
+                    body: JSON.stringify({email, password})
                 });
                 const d2 = await r2.json();
                 if(d2.ok){ location.href = "/dashboard"; return; }
+                err.innerText = d2.error || "Account created. Please log in.";
             } else {
                 location.href = "/dashboard"; return;
             }
+        } else {
+            err.innerText = d.error || "Failed";
         }
-        err.innerText = d.error || "Failed";
     }catch(ex){ err.innerText = "Network error"; }
 }
+
+// Default login view: only email and password are shown.
+switchTab("login", document.querySelector(".tab.active"));
 </script>
 </body>
 </html>
