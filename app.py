@@ -2871,7 +2871,20 @@ async def serve_admin(request):
     return aiohttp.web.Response(text="<h1>ROXWEL GLORY ADMIN</h1><p>admin.html not found</p>", content_type="text/html")
 
 
+async def api_health(request):
+    # Lightweight readiness endpoint for Render health checks.
+    # Keep this independent of bot workers so one game-account issue does not
+    # cause Render to restart the entire web service.
+    return aiohttp.web.json_response({
+        "ok": True,
+        "service": "ROXWEL GLORY",
+        "status": "healthy",
+        "version": GenConfig.RELEASE_VER,
+    })
+
+
 async def api_ping(request):
+    # Backward-compatible endpoint used by existing monitoring.
     return aiohttp.web.json_response({"pong": True, "app": "ROXWEL GLORY", "version": GenConfig.RELEASE_VER})
 
 
@@ -4785,6 +4798,7 @@ def create_web_app() -> aiohttp.web.Application:
     if os.path.exists(ASSETS_DIR):
         app.router.add_static("/assets/", ASSETS_DIR, name="assets")
 
+    app.router.add_get("/api/health", api_health)
     app.router.add_get("/api/ping", api_ping)
     app.router.add_get("/api/stats", api_stats)
     app.router.add_get("/api/state", api_state)
