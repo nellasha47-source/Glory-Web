@@ -1,349 +1,277 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>𝗥𝗢𝗫𝗪𝗘𝗟 𝗚𝗟𝗢𝗥𝗬 — Sign In</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FIRE JISAN — Sign In</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}
-html,body{min-height:100%;background:#06070f;color:#eef2ff}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#000000;
+  --card:#0a0a0a;
+  --border:rgba(255,30,60,.35);
+  --red:#ff1e3c;
+  --red2:#e0112d;
+  --red-glow:rgba(255,30,60,.55);
+  --red-glow-strong:rgba(255,30,60,.75);
+  --text:#ffffff;
+  --dim:#c8c8c8;
+  --muted:#777;
+  --green:#22c55e;
+  --input-bg:#050505;
+  --btn-bg:linear-gradient(135deg,#ff1e3c,#c4001a);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body{min-height:100%;font-family:Inter,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
 body{
-    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
-    position:relative;overflow:hidden;
-    background:
-        radial-gradient(ellipse 70% 55% at 15% 10%, rgba(56,189,248,.22), transparent 55%),
-        radial-gradient(ellipse 60% 50% at 85% 15%, rgba(168,85,247,.20), transparent 55%),
-        radial-gradient(ellipse 65% 55% at 80% 90%, rgba(236,72,153,.16), transparent 55%),
-        radial-gradient(ellipse 60% 50% at 10% 90%, rgba(34,211,238,.16), transparent 55%),
-        linear-gradient(145deg,#06070f,#0b0e1c 50%,#06070f);
-    background-size:200% 200%,200% 200%,200% 200%,200% 200%,100% 100%;
-    animation: auroraShift 22s ease-in-out infinite alternate;
+  background:#000;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;min-height:100svh;
+  position:relative;
 }
-
-/* Floating orbs */
-body::before, body::after{
-    content:"";position:fixed;border-radius:50%;filter:blur(70px);
-    pointer-events:none;z-index:-2;opacity:.55;
+/* Snowfall canvas */
+#snow-canvas{
+  position:fixed;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;
 }
-body::before{
-    width:420px;height:420px;top:-120px;left:-100px;
-    background:radial-gradient(circle,#38bdf8,#6366f1 60%,transparent 70%);
-    animation: floatOrb1 18s ease-in-out infinite alternate;
-}
-body::after{
-    width:480px;height:480px;bottom:-160px;right:-140px;
-    background:radial-gradient(circle,#ec4899,#a855f7 60%,transparent 70%);
-    animation: floatOrb2 22s ease-in-out infinite alternate;
-}
-
-/* Halo overlay */
-.card-halo{
-    position:fixed;inset:0;z-index:-1;pointer-events:none;
-    background:radial-gradient(ellipse at 50% 48%, rgba(148,163,255,.10), transparent 60%);
-    animation: haloPulse 9s ease-in-out infinite alternate;
-}
-
 .card{
-    width:100%;max-width:400px;padding:36px 30px;border-radius:22px;
-    background:linear-gradient(160deg, rgba(30,35,66,.72), rgba(10,12,26,.92));
-    border:1px solid rgba(160,175,255,.18);
-    backdrop-filter: blur(26px);-webkit-backdrop-filter: blur(26px);
-    box-shadow:
-        0 30px 80px rgba(0,0,0,.75),
-        inset 0 1px 0 rgba(255,255,255,.08),
-        0 0 60px rgba(99,102,241,.10);
-    animation: cardIn .8s cubic-bezier(.2,.8,.2,1) both, cardGlow 7s ease-in-out infinite alternate;
-    position:relative;
+  position:relative;z-index:2;
+  width:100%;max-width:420px;padding:38px 32px;border-radius:22px;
+  background:linear-gradient(160deg,rgba(28,6,10,.97),rgba(10,0,3,.99));
+  border:1px solid rgba(255,30,60,.5);
+  box-shadow:
+    0 0 0 1px rgba(255,30,60,.12),
+    0 0 40px rgba(255,30,60,.18),
+    0 0 90px rgba(255,30,60,.12),
+    0 32px 80px rgba(0,0,0,.9);
+  animation:cardIn .6s cubic-bezier(.2,.85,.2,1) both;
+  backdrop-filter:blur(14px);
 }
-.card::before{
-    content:"";position:absolute;inset:-1px;border-radius:23px;padding:1px;
-    background:linear-gradient(130deg,rgba(56,189,248,.55),rgba(168,85,247,.35),rgba(236,72,153,.45),rgba(56,189,248,.55));
-    background-size:300% 300%;
-    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;mask-composite:exclude;
-    animation: borderFlow 8s linear infinite;
-    pointer-events:none;opacity:.7;
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes logoPulse{
+  0%,100%{box-shadow:0 0 22px var(--red-glow),0 0 48px rgba(255,30,60,.25),inset 0 0 14px rgba(255,30,60,.3)}
+  50%{box-shadow:0 0 34px var(--red-glow-strong),0 0 70px rgba(255,30,60,.4),inset 0 0 18px rgba(255,30,60,.4)}
 }
-
-.logo-row{display:flex;align-items:center;gap:12px;margin-bottom:26px;position:relative;z-index:1}
+@keyframes logoShine{
+  0%{filter:brightness(1) drop-shadow(0 0 6px rgba(255,30,60,.5))}
+  50%{filter:brightness(1.12) drop-shadow(0 0 14px rgba(255,50,70,.75))}
+  100%{filter:brightness(1) drop-shadow(0 0 6px rgba(255,30,60,.5))}
+}
+/* Logo */
+.logo-row{display:flex;align-items:center;gap:14px;margin-bottom:28px}
 .logo-box{
-    width:52px;height:52px;border-radius:14px;overflow:hidden;
-    display:flex;align-items:center;justify-content:center;
-    background:#06070f;
-    border:1px solid rgba(160,175,255,.35);
-    box-shadow:0 0 28px rgba(99,102,241,.45), inset 0 0 18px rgba(56,189,248,.15);
-    animation: logoPulse 4s ease-in-out infinite alternate;
+  width:64px;height:64px;border-radius:18px;flex-shrink:0;overflow:hidden;
+  border:2.5px solid var(--red);
+  box-shadow:0 0 22px var(--red-glow),0 0 48px rgba(255,30,60,.25),inset 0 0 14px rgba(255,30,60,.3);
+  background:#000;
+  transition:transform .28s, box-shadow .28s;
+  animation:logoPulse 2.8s ease-in-out infinite;
+}
+.logo-box:active,.logo-box:hover{
+  transform:scale(1.08);
+  box-shadow:0 0 40px var(--red-glow-strong),0 0 80px rgba(255,30,60,.45),inset 0 0 18px rgba(255,30,60,.45);
+  animation:none;
 }
 .logo-box img{
-    display:block;width:100%;height:100%;object-fit:contain;object-position:center center;
-    padding:1px;background:#06070f;transform:none!important;
+  width:100%;height:100%;object-fit:cover;display:block;
+  animation:logoShine 3.2s ease-in-out infinite;
 }
 .brand-name{
-    font-family:Orbitron,sans-serif;font-size:20px;font-weight:900;letter-spacing:2px;
-    background:linear-gradient(90deg,#7dd3fc,#c4b5fd,#f0abfc,#7dd3fc);
-    background-size:300% auto;-webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;color:transparent;
-    animation: textShimmer 6s linear infinite;
+  font-family:Orbitron,Inter,sans-serif;
+  font-size:23px;font-weight:900;letter-spacing:1.2px;color:#fff;
+  text-shadow:0 0 20px rgba(255,30,60,.65),0 0 40px rgba(255,30,60,.3);
 }
-.brand-sub{color:#8b93c9;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-top:3px}
-
-.tabs{
-    display:flex;gap:8px;padding:5px;border-radius:13px;
-    background:rgba(8,10,22,.75);
-    border:1px solid rgba(160,175,255,.18);
-    margin-bottom:20px;position:relative;z-index:1;
-    box-shadow:inset 0 1px 6px rgba(0,0,0,.5);
-}
+.brand-sub{color:var(--dim);font-size:10px;letter-spacing:2.8px;text-transform:uppercase;font-weight:700;margin-top:4px}
+/* Tabs */
+.tabs{display:flex;gap:5px;padding:4px;border-radius:13px;background:rgba(0,0,0,.55);border:1px solid rgba(255,30,60,.25);margin-bottom:22px}
 .tab{
-    flex:1;padding:11px;border:1px solid rgba(160,175,255,.14);
-    background:rgba(56,189,248,.05);
-    color:#8b93c9;font-size:12px;font-weight:800;letter-spacing:1.5px;
-    border-radius:9px;cursor:pointer;text-transform:uppercase;
-    transition:transform .25s ease, background .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease;
+  flex:1;padding:11px 10px;border:1px solid transparent;border-radius:10px;
+  background:transparent;color:var(--dim);font:700 11px Inter;letter-spacing:1.5px;
+  cursor:pointer;text-transform:uppercase;transition:.22s;
+  -webkit-tap-highlight-color:transparent;
 }
-.tab:hover{
-    background:rgba(124,131,255,.14);
-    border-color:rgba(196,181,253,.45);
-    color:#e0e7ff;transform:translateY(-1px);
-}
+.tab:hover{color:var(--text);border-color:rgba(255,30,60,.3)}
+.tab:active{transform:scale(.97)}
 .tab.active{
-    color:#06070f;
-    background:linear-gradient(120deg,#7dd3fc,#c4b5fd 55%,#f0abfc);
-    background-size:200% auto;
-    border-color:rgba(224,231,255,.7);
-    box-shadow:0 6px 22px rgba(124,131,255,.35), inset 0 1px rgba(255,255,255,.7);
-    animation: tabShimmer 4s linear infinite;
+  color:#fff;background:var(--btn-bg);border-color:transparent;
+  box-shadow:0 4px 22px rgba(255,30,60,.4);
 }
-
-.field{position:relative;margin-bottom:12px;z-index:1}
-.field i{
-    position:absolute;left:16px;top:50%;transform:translateY(-50%);
-    color:#6b74b8;font-size:14px;transition:color .3s ease;
-}
+/* Fields */
+.field{position:relative;margin-bottom:12px}
+.field i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none;transition:.2s}
 .field input{
-    width:100%;padding:14px 16px 14px 42px;border-radius:11px;
-    border:1px solid rgba(160,175,255,.16);
-    background:rgba(8,10,22,.78);
-    color:#eef2ff;font-size:14px;outline:none;
-    transition:border-color .3s ease, box-shadow .3s ease, background .3s ease;
+  width:100%;padding:14px 16px 14px 44px;
+  border-radius:12px;border:1px solid rgba(255,30,60,.28);
+  background:var(--input-bg);color:var(--text);font:400 14px Inter;outline:none;transition:.22s;min-height:48px
 }
-.field input::placeholder{color:#5b6398}
-.field input:focus{
-    border-color:#7dd3fc;
-    background:rgba(12,16,34,.9);
-    box-shadow:0 0 0 3px rgba(56,189,248,.15), 0 0 22px rgba(56,189,248,.18);
+.field input::placeholder{color:var(--muted)}
+.field input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,30,60,.22),0 0 28px rgba(255,30,60,.2)}
+.field input:focus + i, .field:focus-within i{color:var(--red)}
+/* Button */
+.submit-btn{
+  width:100%;margin-top:8px;min-height:52px;padding:14px;
+  border:none;border-radius:13px;cursor:pointer;
+  font:900 13px Inter;letter-spacing:2px;text-transform:uppercase;
+  color:#fff;background:var(--btn-bg);
+  box-shadow:0 8px 28px rgba(255,30,60,.35),inset 0 1px rgba(255,255,255,.25);
+  transition:transform .18s, box-shadow .18s;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  -webkit-tap-highlight-color:transparent;
+  position:relative;overflow:hidden;
 }
-.field input:focus + i, .field:focus-within i{color:#7dd3fc}
-
-.btn{
-    width:100%;margin-top:6px;padding:15px;border:1px solid rgba(224,231,255,.55)!important;
-    border-radius:12px;cursor:pointer;
-    font-size:13px;font-weight:900;letter-spacing:2px;text-transform:uppercase;
-    color:#06070f;
-    background:linear-gradient(120deg,#7dd3fc 0%,#c4b5fd 45%,#f0abfc 80%,#7dd3fc 100%)!important;
-    background-size:300% auto!important;
-    box-shadow:0 10px 30px rgba(124,131,255,.30), inset 0 1px rgba(255,255,255,.6);
-    transition:transform .25s ease, box-shadow .3s ease, background-position .6s ease;
-    animation: btnShimmer 5s linear infinite;
-    position:relative;overflow:hidden;z-index:1;
+.submit-btn::after{
+  content:'';position:absolute;inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.25),transparent 60%);
+  opacity:0;transition:opacity .3s;
 }
-.btn::after{
-    content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
-    background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
-    transform:skewX(-20deg);
-    animation: btnSweep 3.6s ease-in-out infinite;
-}
-.btn:hover{
-    transform:translateY(-2px);
-    box-shadow:0 16px 42px rgba(124,131,255,.45), inset 0 1px rgba(255,255,255,.75);
-    background-position:100% center!important;
-}
-.btn:active{transform:translateY(0) scale(.98)}
-
-.err{min-height:16px;text-align:center;margin-top:10px;color:#fb7185;font-size:12px;font-weight:700;z-index:1;position:relative}
-.foot{
-    margin-top:22px;padding-top:16px;border-top:1px solid rgba(160,175,255,.14);
-    text-align:center;color:#6b74b8;font-size:10px;letter-spacing:2px;
-    text-transform:uppercase;font-weight:600;z-index:1;position:relative;
-    transition:color .3s ease;
-}
-.foot:hover{color:#a5b4fc}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(255,30,60,.5)}
+.submit-btn:active{transform:translateY(0) scale(.97)}
+.submit-btn:active::after{opacity:1}
+.submit-btn.loading{opacity:.7;pointer-events:none}
+/* Error */
+.err{min-height:18px;text-align:center;margin-top:10px;color:var(--red);font:700 12px Inter;letter-spacing:.3px}
+/* Footer */
+.foot{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,30,60,.2);text-align:center;color:var(--muted);font-size:9.5px;letter-spacing:2px;text-transform:uppercase;font-weight:700}
 #confirm-field{display:none}
 
-/* ===== Animations ===== */
-@keyframes auroraShift{
-    0%{background-position:0% 0%,100% 0%,100% 100%,0% 100%,0 0}
-    50%{background-position:60% 30%,40% 60%,30% 40%,70% 70%,0 0}
-    100%{background-position:100% 100%,0% 100%,0% 0%,100% 0%,0 0}
-}
-@keyframes floatOrb1{
-    0%{transform:translate(0,0) scale(1)}
-    100%{transform:translate(80px,60px) scale(1.15)}
-}
-@keyframes floatOrb2{
-    0%{transform:translate(0,0) scale(1)}
-    100%{transform:translate(-90px,-70px) scale(1.1)}
-}
-@keyframes haloPulse{
-    0%{opacity:.4;transform:scale(.98)}
-    100%{opacity:.9;transform:scale(1.04)}
-}
-@keyframes cardIn{
-    from{opacity:0;transform:translateY(18px) scale(.97)}
-    to{opacity:1;transform:none}
-}
-@keyframes cardGlow{
-    0%{box-shadow:0 30px 80px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08), 0 0 50px rgba(99,102,241,.08)}
-    100%{box-shadow:0 30px 80px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08), 0 0 75px rgba(168,85,247,.16)}
-}
-@keyframes borderFlow{
-    0%{background-position:0% 50%}
-    100%{background-position:300% 50%}
-}
-@keyframes logoPulse{
-    0%{box-shadow:0 0 22px rgba(56,189,248,.35), inset 0 0 14px rgba(56,189,248,.10)}
-    100%{box-shadow:0 0 38px rgba(168,85,247,.55), inset 0 0 20px rgba(168,85,247,.18)}
-}
-@keyframes textShimmer{
-    to{background-position:300% center}
-}
-@keyframes tabShimmer{
-    0%{background-position:0% center}
-    100%{background-position:200% center}
-}
-@keyframes btnShimmer{
-    0%{background-position:0% center}
-    100%{background-position:300% center}
-}
-@keyframes btnSweep{
-    0%{left:-120%}
-    60%,100%{left:130%}
-}
+/* Touch ripple helper */
+.touch-active{transform:scale(.96)!important}
 
 @media(max-width:480px){
-    body{padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));min-height:100svh}
-    .card{width:min(100%,430px);padding:clamp(24px,7vw,32px) clamp(18px,6vw,26px);border-radius:20px}
-    .logo-row{gap:11px;margin-bottom:22px}.logo-box{width:48px;height:48px;flex:0 0 48px}
-    .brand-name{font-size:clamp(16px,4.5vw,19px);letter-spacing:1.2px}
-    .brand-sub{font-size:9px;letter-spacing:1.4px}
-    .tabs{gap:7px;margin-bottom:18px}.tabs .tab{min-height:46px;padding:10px 8px;font-size:11px}
-    .field input{min-height:48px;font-size:16px}
-    .btn{min-height:52px;margin-top:10px}
-    .foot{margin-top:19px;padding-top:14px;font-size:9px;letter-spacing:1.15px}
-}
-@media(prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation:none!important;transition:none!important}
+  .card{padding:30px 22px;border-radius:20px}
+  .brand-name{font-size:19px}
+  .submit-btn{min-height:54px}
 }
 </style>
 </head>
 <body>
-<div class="card-halo"></div>
+<canvas id="snow-canvas"></canvas>
 <div class="card">
-    <div class="logo-row">
-        <div class="logo-box"><img src="/assets/logo.png" alt="ROXWEL GLORY"></div>
-        <div>
-            <div class="brand-name">𝗥𝗢𝗫𝗪𝗘𝗟 𝗚𝗟𝗢𝗥𝗬</div>
-            <div class="brand-sub">Bot Control Panel</div>
-        </div>
+  <div class="logo-row">
+    <div class="logo-box"><img src="/assets/fire_jisan_logo.png" alt="FIRE JISAN"></div>
+    <div>
+      <div class="brand-name">FIRE JISAN</div>
+      <div class="brand-sub">Free Fire TCP & Rank System</div>
     </div>
+  </div>
 
-    <div class="tabs">
-        <button class="tab active" onclick="switchTab('login',this)">Login</button>
-        <button class="tab" onclick="switchTab('register',this)">Sign Up</button>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('login',this)">Login</button>
+    <button class="tab" onclick="switchTab('register',this)">Sign Up</button>
+  </div>
+
+  <form onsubmit="submitForm(event)">
+    <div class="field"><i class="fa-solid fa-user"></i>
+      <input id="username" type="text" placeholder="Username" autocomplete="off" required>
     </div>
+    <div class="field"><i class="fa-solid fa-lock"></i>
+      <input id="password" type="password" placeholder="Password" required>
+    </div>
+    <div class="field" id="confirm-field"><i class="fa-solid fa-shield-halved"></i>
+      <input id="confirm" type="password" placeholder="Confirm Password">
+    </div>
+    <div id="err" class="err"></div>
+    <button class="submit-btn" type="submit" id="submit-btn">
+      <i class="fa-solid fa-right-to-bracket"></i><span>Sign In</span>
+    </button>
+  </form>
 
-    <form onsubmit="submitForm(event)">
-        <div class="field" id="name-field"><i class="fa-solid fa-user"></i>
-            <input id="username" type="text" placeholder="Your Name" autocomplete="name">
-        </div>
-        <div class="field"><i class="fa-solid fa-envelope"></i>
-            <input id="email" type="email" placeholder="Gmail Address" autocomplete="email" required>
-        </div>
-        <div class="field"><i class="fa-solid fa-lock"></i>
-            <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
-        </div>
-        <div class="field" id="confirm-field"><i class="fa-solid fa-lock"></i>
-            <input id="confirm" type="password" placeholder="Confirm Password" autocomplete="new-password">
-        </div>
-        <div id="err" class="err"></div>
-        <button class="btn" type="submit" id="submit-btn">
-            <i class="fa-solid fa-right-to-bracket"></i> Sign In
-        </button>
-    </form>
-
-    <div class="foot">𝗥𝗢𝗫𝗪𝗘𝗟 𝗚𝗟𝗢𝗥𝗬 SYSTEM</div>
+  <div class="foot">FIRE JISAN · Bangladesh · Free Fire</div>
 </div>
 
 <script>
-let mode = "login";
-
-function switchTab(m, btn){
-    mode = m;
-    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("submit-btn").innerHTML = m === "login"
-        ? '<i class="fa-solid fa-right-to-bracket"></i> Sign In'
-        : '<i class="fa-solid fa-user-plus"></i> Create Account';
-    document.getElementById("name-field").style.display = m === "register" ? "block" : "none";
-    document.getElementById("confirm-field").style.display = m === "register" ? "block" : "none";
-    document.getElementById("username").required = m === "register";
-    document.getElementById("confirm").required = m === "register";
-    document.getElementById("password").autocomplete = m === "login" ? "current-password" : "new-password";
-    document.getElementById("err").innerText = "";
-    document.getElementById("confirm").value = "";
-}
-
-async function submitForm(e){
-    e.preventDefault();
-    const username = document.getElementById("username").value.trim();
-    const email = document.getElementById("email").value.trim().toLowerCase();
-    const password = document.getElementById("password").value;
-    const err = document.getElementById("err");
-    err.innerText = "";
-
-    if(mode === "register"){
-        const confirm = document.getElementById("confirm").value;
-        if(password !== confirm){
-            err.innerText = "❌ Password doesn't match!";
-            return;
-        }
-        if(!username){
-            err.innerText = "❌ Please enter your name.";
-            return;
-        }
+/* Snowfall */
+(function(){
+  const canvas = document.getElementById('snow-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, flakes = [];
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  function makeFlakes(n){
+    flakes = [];
+    for(let i=0;i<n;i++){
+      flakes.push({
+        x: Math.random()*w,
+        y: Math.random()*h,
+        r: Math.random()*2.2 + 0.6,
+        s: Math.random()*1.2 + 0.3,
+        o: Math.random()*0.5 + 0.25,
+        drift: Math.random()*0.6 - 0.3
+      });
     }
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = '#fff';
+    flakes.forEach(f=>{
+      ctx.globalAlpha = f.o;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+      ctx.fill();
+      f.y += f.s;
+      f.x += f.drift;
+      if(f.y > h + 5){ f.y = -5; f.x = Math.random()*w; }
+      if(f.x > w+5) f.x = -5;
+      if(f.x < -5) f.x = w+5;
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', ()=>{ resize(); makeFlakes(Math.min(90, Math.floor(w/12))); });
+  resize();
+  makeFlakes(Math.min(90, Math.floor(w/12)));
+  draw();
+})();
 
-    try{
-        const payload = mode === "register"
-            ? {username, email, password, confirm_password: document.getElementById("confirm").value}
-            : {email, password};
-        const r = await fetch("/api/auth/" + mode, {
-            method:"POST", headers:{"Content-Type":"application/json"},
-            body: JSON.stringify(payload)
-        });
-        const d = await r.json();
-        if(d.ok){
-            if(mode === "register"){
-                const r2 = await fetch("/api/auth/login", {
-                    method:"POST", headers:{"Content-Type":"application/json"},
-                    body: JSON.stringify({email, password})
-                });
-                const d2 = await r2.json();
-                if(d2.ok){ location.href = "/dashboard"; return; }
-                err.innerText = d2.error || "Account created. Please log in.";
-            } else {
-                location.href = "/dashboard"; return;
-            }
-        } else {
-            err.innerText = d.error || "Failed";
-        }
-    }catch(ex){ err.innerText = "Network error"; }
+/* Touch / click position for button glow */
+document.querySelectorAll('.submit-btn').forEach(btn=>{
+  btn.addEventListener('pointerdown', e=>{
+    const rect = btn.getBoundingClientRect();
+    btn.style.setProperty('--x', ((e.clientX-rect.left)/rect.width*100)+'%');
+    btn.style.setProperty('--y', ((e.clientY-rect.top)/rect.height*100)+'%');
+  });
+});
+
+let mode="login";
+function switchTab(m,btn){
+  mode=m;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  btn.classList.add("active");
+  const icon=m==="login"?"fa-right-to-bracket":"fa-user-plus";
+  const label=m==="login"?"Sign In":"Create Account";
+  document.getElementById("submit-btn").innerHTML=`<i class="fa-solid ${icon}"></i><span>${label}</span>`;
+  document.getElementById("confirm-field").style.display=m==="register"?"block":"none";
+  document.getElementById("err").innerText="";
 }
-
-// Default login view: only email and password are shown.
-switchTab("login", document.querySelector(".tab.active"));
+async function submitForm(e){
+  e.preventDefault();
+  const btn=document.getElementById("submit-btn");
+  const err=document.getElementById("err");
+  const username=document.getElementById("username").value.trim();
+  const password=document.getElementById("password").value;
+  err.innerText="";btn.classList.add("loading");
+  if(mode==="register"){
+    const c=document.getElementById("confirm").value;
+    if(password!==c){err.innerText="❌ Passwords don't match!";btn.classList.remove("loading");return;}
+  }
+  try{
+    const r=await fetch("/api/auth/"+mode,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});
+    const d=await r.json();
+    if(d.ok){
+      if(mode==="register"){
+        const r2=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});
+        const d2=await r2.json();
+        if(d2.ok){location.href="/dashboard";return;}
+      } else {location.href="/dashboard";return;}
+    }
+    err.innerText=d.error||"Login failed";
+  }catch(ex){err.innerText="Network error";}
+  btn.classList.remove("loading");
+}
 </script>
 </body>
 </html>
